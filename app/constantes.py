@@ -1,0 +1,66 @@
+"""Constantes e regras fixas do Quiz API (v1)."""
+
+from enum import Enum
+
+# Pontuação
+PONTOS_POR_ACERTO = 10
+
+# IA
+GEMINI_MAX_TENTATIVAS = 5
+GEMINI_TIMEOUT_SEGUNDOS = 20
+MAX_ENUNCIADO_CARACTERES = 500
+MAX_ALTERNATIVA_CARACTERES = 200
+MAX_RESPOSTA_IA_CARACTERES = 20_000
+
+# Limites da sala
+MIN_JOGADORES = 2
+MAX_JOGADORES = 10
+MIN_NOME_JOGADOR = 2
+MAX_NOME_JOGADOR = 15
+MIN_TEMPO_RESPOSTA_SEGUNDOS = 10
+MAX_TEMPO_RESPOSTA_SEGUNDOS = 120
+MIN_PONTUACAO_ALVO = 10
+MAX_PONTUACAO_ALVO = 300
+
+# Categorias fixas
+CATEGORIAS = {
+    1: "Ciência",
+    2: "Matemática",
+    3: "História",
+    4: "Geografia",
+    5: "Português",
+    6: "Inglês",
+    7: "Tecnologia",
+    8: "Conhecimentos gerais",
+}
+
+# Níveis fixos
+NIVEIS = {
+    1: "Fundamental",
+    2: "Médio",
+    3: "Avançado",
+}
+
+
+class EstadoSala(str, Enum):
+    AGUARDANDO_PERGUNTA = "AGUARDANDO_PERGUNTA"
+    AGUARDANDO_RESPOSTA = "AGUARDANDO_RESPOSTA"
+    RODADA_FECHADA = "RODADA_FECHADA"
+    FINALIZADA = "FINALIZADA"
+    ENCERRADA_ERRO = "ENCERRADA_ERRO"
+
+
+class FaseJogo(str, Enum):
+    NORMAL = "NORMAL"
+    MATA_MATA = "MATA_MATA"
+
+
+class CodigoErro(str, Enum):
+    VALIDACAO_SALA = "VALIDACAO_SALA"
+    SALA_NAO_ENCONTRADA = "SALA_NAO_ENCONTRADA"
+    ESTADO_INVALIDO = "ESTADO_INVALIDO"
+    JOGADOR_FORA_DA_VEZ = "JOGADOR_FORA_DA_VEZ"
+    TEMPO_ESGOTADO = "TEMPO_ESGOTADO"
+    ALTERNATIVA_INVALIDA = "ALTERNATIVA_INVALIDA"
+    IA_INDISPONIVEL = "IA_INDISPONIVEL"
+    ERRO_INTERNO = "ERRO_INTERNO"
