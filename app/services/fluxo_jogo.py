@@ -54,9 +54,11 @@ def _marcar_encerrada_erro(sala: Sala, mensagem: str) -> None:
     sala.finalizada_em = _agora()
     sala.atualizada_em = sala.finalizada_em
     sala.pergunta_aberta = None
+    sala.ultimo_evento = None
     sala.ultimo_resultado_rodada = {
         "tipo": "ENCERRADA_ERRO",
         "mensagem": mensagem,
+        "rodada_atual": sala.rodada_atual,
         "ranking": jogo.obter_ranking(sala),
         "vencedor_id": None,
     }
@@ -72,18 +74,21 @@ def _resolver_timeout_se_expirado(sala: Sala) -> bool:
     if _agora() <= pergunta.expira_em:
         return False
 
+    # Captura antes de registrar: o timeout pode fechar a rodada e incrementá-la.
+    rodada_evento = sala.rodada_atual
     resultado = jogo.registrar_resposta(sala, pergunta.jogador_id, False)
     pergunta.respondida = True
     pergunta.timeout = True
     pergunta.acertou = False
     pergunta.rodada_fechada = bool(resultado.get("rodada_fechada"))
 
-    if sala.ultimo_resultado_rodada is not None:
-        sala.ultimo_resultado_rodada["ultimo_evento"] = {
-            "tipo": "TIMEOUT",
-            "jogador_id": str(pergunta.jogador_id),
-            "pergunta_id": str(pergunta.id),
-        }
+    # Evento separado do resultado: não contamina a rodada anterior.
+    sala.ultimo_evento = {
+        "tipo": "TIMEOUT",
+        "rodada_atual": rodada_evento,
+        "jogador_id": str(pergunta.jogador_id),
+        "pergunta_id": str(pergunta.id),
+    }
 
     logger.info(
         "timeout_resolvido sala_id=%s pergunta_id=%s jogador_id=%s rodada_fechada=%s",
@@ -291,4 +296,5 @@ def obter_rodada(sala_id: UUID) -> RodadaResponse:
             estado_sala=sala.estado,
             fase=sala.fase,
             resultado=sala.ultimo_resultado_rodada,
+            ultimo_evento=sala.ultimo_evento,
         )

@@ -40,6 +40,7 @@ class Sala:
     historico_perguntas: set[str] = field(default_factory=set)
     pergunta_aberta: Pergunta | None = None
     ultimo_resultado_rodada: dict | None = None
+    ultimo_evento: dict | None = None
     vencedor_id: UUID | None = None
     motivo_encerramento: str | None = None
     criada_em: datetime = field(default_factory=lambda: datetime.now(timezone.utc))

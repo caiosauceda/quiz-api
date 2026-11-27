@@ -90,6 +90,50 @@ def test_timeout_via_rodada_finaliza_com_vencedor():
     assert rodada["resultado"]["ranking"][0]["jogador_id"] == p1["jogador_id"]
 
 
+def test_rodada_nao_mistura_resultado_anterior_com_evento_atual():
+    sala = criar_sala(pontuacao_alvo=20)
+    sala_id = sala["id"]
+
+    with patch("app.services.fluxo_jogo.gerar_pergunta", side_effect=fake_gerar_pergunta):
+        # Rodada 1: os dois acertam; ninguém atinge 20, então vai para a rodada 2.
+        p1 = client.get(f"/salas/{sala_id}/pergunta").json()
+        client.post(
+            f"/salas/{sala_id}/responder",
+            json={"pergunta_id": p1["pergunta_id"], "alternativa_id": "A"},
+        )
+        p2 = client.get(f"/salas/{sala_id}/pergunta").json()
+        client.post(
+            f"/salas/{sala_id}/responder",
+            json={"pergunta_id": p2["pergunta_id"], "alternativa_id": "A"},
+        )
+
+        # Rodada 2 começa; o primeiro jogador dá timeout sem fechar a rodada.
+        client.get(f"/salas/{sala_id}/pergunta")
+        sala_obj = sala_store.obter(UUID(sala_id))
+        sala_obj.pergunta_aberta.expira_em = datetime.now(timezone.utc) - timedelta(seconds=1)
+
+        rodada = client.get(f"/salas/{sala_id}/rodada").json()
+
+        # Resultado da rodada 1, evento da rodada 2, cada um identificado.
+        assert rodada["rodada_atual"] == 2
+        assert rodada["resultado"]["tipo"] == "PROXIMA_RODADA"
+        assert rodada["resultado"]["rodada_atual"] == 1
+        assert "ultimo_evento" not in rodada["resultado"]
+        assert rodada["ultimo_evento"]["tipo"] == "TIMEOUT"
+        assert rodada["ultimo_evento"]["rodada_atual"] == 2
+
+        # Ao fechar a rodada 2, o resultado passa a pertencer a ela.
+        p4 = client.get(f"/salas/{sala_id}/pergunta").json()
+        client.post(
+            f"/salas/{sala_id}/responder",
+            json={"pergunta_id": p4["pergunta_id"], "alternativa_id": "A"},
+        )
+        rodada2 = client.get(f"/salas/{sala_id}/rodada").json()
+
+    assert rodada2["resultado"]["tipo"] == "FINALIZADA"
+    assert rodada2["resultado"]["rodada_atual"] == 2
+
+
 def test_fechar_sala_finalizada_remove_e_retorna_404():
     sala = criar_sala()
     sala_id = sala["id"]

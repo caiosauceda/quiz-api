@@ -105,11 +105,15 @@ def fechar_rodada(sala: Sala) -> dict:
 
     sala.estado = EstadoSala.RODADA_FECHADA
     sala.atualizada_em = datetime.now(timezone.utc)
+    rodada_fechada = sala.rodada_atual
 
     if sala.fase == FaseJogo.MATA_MATA:
         resultado = _fechar_rodada_mata_mata(sala)
     else:
         resultado = _fechar_rodada_normal(sala)
+    # A rodada pode ter avançado durante o fechamento; o resultado pertence
+    # à rodada que acabou de ser concluída.
+    resultado["rodada_atual"] = rodada_fechada
     sala.ultimo_resultado_rodada = resultado
     return resultado
 

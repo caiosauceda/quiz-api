@@ -264,3 +264,20 @@ pytest -q
 
 A suíte cobre regras do jogo, fluxo HTTP, idempotência, timeout, mata-mata, ranking, TTL, locks, validações, health e integração com o Gemini (mockada).
 
+## Segurança
+
+- O `.env` é ignorado pelo Git; use `.env.example` como modelo.
+- **Nunca** commite chaves. Se uma chave vazar, revogue/rotacione no provedor.
+- O CORS padrão é `*` apenas para desenvolvimento. Em produção, defina `CORS_ORIGINS` com as origens reais.
+- A API não tem autenticação nem rate limit na v1. Não a exponha publicamente sem proteção (proxy, API key, limite de requisições e limite de salas).
+- O `GET /pergunta` chama a IA e consome cota do Gemini; proteja esse endpoint em qualquer deploy público.
+
+## Limitações da v1
+
+- Estado em memória: reiniciar o processo perde as salas.
+- Um único worker: locks e store não são compartilhados entre processos.
+- Sem retomada de partida após recarregar a página.
+- Sem autenticação, rate limit ou cotas por usuário.
+- TTL remove apenas salas `FINALIZADA`/`ENCERRADA_ERRO`; salas ativas ficam em memória.
+- `GET /rodada` pode resolver timeout (fallback documentado acima).
+

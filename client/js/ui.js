@@ -184,7 +184,9 @@ export function mostrarFeedback({ acertou, timeout }) {
 export function renderRodada(sala, rodada) {
   const resultado = rodada?.resultado || {};
   const emMataMata = ["MATA_MATA", "MATA_MATA_CONTINUA"].includes(resultado.tipo);
-  els.rodadaEyebrow.textContent = `Rodada ${rodada?.rodada_atual ?? sala?.rodada_atual ?? "-"}`;
+  // O resultado carrega a rodada a que pertence; a sala pode já estar na seguinte.
+  const rodadaDoResultado = resultado.rodada_atual ?? rodada?.rodada_atual ?? sala?.rodada_atual ?? "-";
+  els.rodadaEyebrow.textContent = `Rodada ${rodadaDoResultado}`;
   els.rodadaTitulo.textContent = emMataMata ? "Mata-mata" : "Resultado da rodada";
 
   if (resultado.tipo === "PROXIMA_RODADA") {

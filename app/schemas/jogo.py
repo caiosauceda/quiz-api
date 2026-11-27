@@ -63,7 +63,6 @@ class ResultadoRodadaResponse(BaseModel):
     jogadores_na_rodada: list[UUID] = Field(default_factory=list)
     rodada_atual: int | None = None
     ranking: list[RankingItemResponse] = Field(default_factory=list)
-    ultimo_evento: dict | None = None
 
 
 class RodadaResponse(BaseModel):
@@ -72,3 +71,4 @@ class RodadaResponse(BaseModel):
     estado_sala: EstadoSala
     fase: FaseJogo
     resultado: ResultadoRodadaResponse | None = None
+    ultimo_evento: dict | None = None
